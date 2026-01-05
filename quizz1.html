@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Quiz Portal</title>
+<style>
+body{
+  font-family: "Segoe UI", sans-serif;
+  background: linear-gradient(135deg,#a8e6cf,#dcedc1);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  margin:0;
+}
+
+.quiz-container, .login-container{
+  background:#ffffff;
+  width:450px;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 15px 30px rgba(0,0,0,0.2);
+  border-top:6px solid #43a047; /* top border for style */
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.quiz-container:hover{
+  transform: translateY(-5px);
+  box-shadow:0 20px 35px rgba(0,0,0,0.25);
+}
+
+.header{
+  display:flex;
+  justify-content:space-between; /* name left, logout right */
+  align-items:center;
+  margin-bottom:15px;
+}
+
+.user-name{
+  font-weight:bold;
+  font-size:16px;
+  color:#2e7d32;
+}
+
+.logout-btn{
+  background:#e53935;
+  padding:6px 15px;
+  border-radius:25px;
+  border:none;
+  color:white;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+}
+
+.logout-btn:hover{
+  background:#c62828;
+  box-shadow:0 4px 8px rgba(0,0,0,0.2);
+}
+
+.timer{
+  font-weight:600;
+  color:#d32f2f;
+  font-size:14px;
+  margin-bottom:10px;
+  text-align:right;
+}
+
+.progress-bar{
+  height:12px;
+  background:#dcedc8;
+  border-radius:6px;
+  margin:15px 0;
+  overflow:hidden;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.progress{
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg,#43a047,#81c784);
+  transition: width 0.5s ease;
+}
+
+.question{
+  background:#f1f8e9;
+  padding:15px;
+  border-radius:10px;
+  font-weight:600;
+  margin-bottom:15px;
+  font-size:16px;
+  box-shadow: inset 0 0 3px rgba(0,0,0,0.1);
+}
+
+.options label{
+  display:block;
+  padding:10px;
+  margin:6px 0;
+  border-radius:8px;
+  cursor:pointer;
+  transition:0.3s;
+  border:1px solid #c8e6c9;
+}
+
+.options label:hover{
+  background:#e8f5e9;
+  box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+.buttons{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+}
+
+button{
+  padding:10px 20px;
+  border:none;
+  border-radius:25px;
+  background:#43a047;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 4px 6px rgba(0,0,0,0.1);
+}
+
+button:hover{
+  background:#388e3c;
+  box-shadow:0 6px 12px rgba(0,0,0,0.2);
+}
+
+button:disabled{
+  background:#a5d6a7;
+  cursor:not-allowed;
+}
+
+.login-container input{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+.login-container button{
+  width:100%;
+  padding:10px;
+  margin-top:5px;
+}
+
+#result h3{
+  color:#2e7d32;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Login Form -->
+<div class="login-container" id="loginDiv">
+  <h2>Enter Your Name</h2>
+  <input type="text" id="username" placeholder="Your Name" required>
+  <button onclick="login()">Login</button>
+</div>
+
+<!-- Quiz Portal -->
+<div class="quiz-container" id="quizDiv" style="display:none;">
+
+  <div class="header">
+    <span class="user-name" id="displayName"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="timer">⏱ <span id="time">600</span>s</div>
+
+  <div class="progress-bar">
+    <div class="progress" id="progress"></div>
+  </div>
+
+  <div class="question" id="question"></div>
+  <div class="options" id="options"></div>
+
+  <div class="buttons">
+    <button id="prevBtn" onclick="prevQuestion()">Previous</button>
+    <button onclick="nextQuestion()">Next</button>
+  </div>
+
+  <div id="result" style="margin-top:15px; display:none;">
+    <h3>Quiz Result</h3>
+    <p id="score"></p>
+  </div>
+</div>
+
+<script>
+// Login by name
+function login(){
+  const name = document.getElementById("username").value.trim();
+  if(name===""){
+    alert("Please enter your name!");
+    return;
+  }
+  document.getElementById("loginDiv").style.display="none";
+  document.getElementById("quizDiv").style.display="block";
+  document.getElementById("displayName").innerText=name;
+  startQuiz();
+}
+
+// Logout
+function logout(){
+  if(confirm("Logout?")){
+    location.reload();
+  }
+}
+
+// Quiz Data
+const quiz = [
+ {q:"HTML stands for?", options:["Hyper Text Markup Language","High Text Machine Language","Hyperlinks Text Mark"], ans:0},
+ {q:"CSS is used for?", options:["Styling","Logic","Database"], ans:0},
+ {q:"JavaScript is?", options:["Programming Language","Markup Language","OS"], ans:0},
+ {q:"Which tag is used for link?", options:["&lt;a&gt;","&lt;link&gt;","&lt;href&gt;"], ans:0},
+ {q:"Which CSS property changes text color?", options:["color","font-style","background"], ans:0}
+];
+
+let index=0;
+let answers=new Array(quiz.length);
+let time=600;
+let timer;
+
+// Start Quiz
+function startQuiz(){
+  loadQuestion();
+  timer = setInterval(()=>{
+    time--;
+    document.getElementById("time").innerText=time;
+    if(time<=0){
+      alert("Time Over!");
+      calculateScore();
+    }
+  },1000);
+}
+
+// Load Question
+function loadQuestion(){
+  document.getElementById("question").innerText = quiz[index].q;
+  const optDiv=document.getElementById("options");
+  optDiv.innerHTML="";
+  quiz[index].options.forEach((opt,i)=>{
+    optDiv.innerHTML+=`
+      <label>
+        <input type="radio" name="option" value="${i}" ${answers[index]===i?"checked":""}>
+        ${opt}
+      </label>`;
+  });
+  document.getElementById("prevBtn").disabled=index===0;
+  document.getElementById("progress").style.width=((index+1)/quiz.length)*100+"%";
+}
+
+// Save Answer
+function saveAnswer(){
+  const selected=document.querySelector('input[name="option"]:checked');
+  if(selected) answers[index]=parseInt(selected.value);
+}
+
+// Navigation
+function nextQuestion(){
+  saveAnswer();
+  if(index<quiz.length-1){
+    index++;
+    loadQuestion();
+  } else {
+    calculateScore();
+  }
+}
+
+function prevQuestion(){
+  saveAnswer();
+  if(index>0){
+    index--;
+    loadQuestion();
+  }
+}
+
+// Calculate Score
+function calculateScore(){
+  saveAnswer();
+  clearInterval(timer);
+  let score=0;
+  for(let i=0;i<quiz.length;i++){
+    if(answers[i]===quiz[i].ans) score++;
+  }
+  let percent = (score/quiz.length)*100;
+  document.getElementById("score").innerText=`Score: ${score}/${quiz.length} (${percent}%)`;
+  document.getElementById("result").style.display="block";
+  document.getElementById("options").style.display="none";
+  document.getElementById("question").style.display="none";
+  document.getElementById("prevBtn").style.display="none";
+  document.querySelector(".buttons button[onclick='nextQuestion()']").style.display="none";
+}
+</script>
+
+</body>
+</html>
